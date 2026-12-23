@@ -4,5 +4,5 @@ compatibility_date = "2026-01-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "kasir-laundry-db"
-database_id = "YOUR_D1_DATABASE_ID_HERE"
+database_name = "laundry5-db"
+database_id = "d6f16c96-7467-4e37-b6c9-76bc2378890f"

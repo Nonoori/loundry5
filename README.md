@@ -12,17 +12,17 @@
 1. Upload seluruh isi folder ke repository GitHub Anda.
 2. Buat database D1 di Cloudflare:
    ```bash
-   npx wrangler d1 create kasir-laundry-db
+   npx wrangler d1 create laundry5-db
    ```
 3. Salin `database_id` ke `wrangler.toml`.
 4. Jalankan skema dan seed dummy:
    ```bash
-   npx wrangler d1 execute kasir-laundry-db --file=./db/schema.sql
-   npx wrangler d1 execute kasir-laundry-db --file=./db/seed_dummy.sql
+   npx wrangler d1 execute laundry5-db --file=./db/schema.sql
+   npx wrangler d1 execute laundry5-db --file=./db/seed_dummy.sql
    ```
 5. Di Cloudflare Pages, hubungkan repository GitHub dengan:
    - **Build output directory**: `public`
-   - **D1 Database Binding**: Variable name `DB` → pilih `kasir-laundry-db`
+   - **D1 Database Binding**: Variable name `DB` → pilih `laundry5-db`
 
 ## Akun Demo
 - **Super Admin**: `admin` / `admin123`
