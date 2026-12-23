@@ -1,0 +1,13 @@
+PRAGMA foreign_keys = OFF;
+DELETE FROM audit_logs WHERE is_dummy = 1;
+DELETE FROM rules WHERE is_dummy = 1;
+DELETE FROM notifications WHERE is_dummy = 1;
+DELETE FROM finance_records WHERE is_dummy = 1;
+DELETE FROM orders WHERE is_dummy = 1;
+DELETE FROM services WHERE is_dummy = 1;
+DELETE FROM users WHERE is_dummy = 1;
+DELETE FROM tenants WHERE is_dummy = 1;
+DELETE FROM global_categories WHERE is_dummy = 1;
+DELETE FROM lp_elements WHERE is_dummy = 1;
+DELETE FROM subscription_plans WHERE is_dummy = 1;
+PRAGMA foreign_keys = ON;

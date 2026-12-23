@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laundry5G — Kasir Laundry Multi-Role SaaS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- TOP ANNOUNCEMENT -->
+  <div id="announcementBar" class="bg-sky-600 text-white text-center text-xs py-2 px-4 font-medium">
+    Promo: Gratis coba 15 hari untuk outlet pertama! • Cetak Struk 58mm / 80mm / A4
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div id="navLogoBadge" class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold flex items-center justify-center">L5</div>
+        <div>
+          <h1 id="navBrand" class="font-bold text-slate-900 leading-tight">Laundry5G SaaS</h1>
+          <p class="text-[11px] text-slate-500">Cloudflare Pages + D1 SQLite</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="roleBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-slate-100 font-semibold text-slate-700"></span>
+        <button id="btnShowLogin" onclick="openLogin()" class="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium hover:bg-sky-700">Login</button>
+        <button id="btnLogout" onclick="logout()" class="hidden px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-100">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LANDING PAGE VIEW -->
+  <main id="landingView" class="max-w-7xl mx-auto px-4 py-10">
+    <section class="text-center max-w-3xl mx-auto py-8">
+      <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-semibold mb-4">Multi-Role SaaS Platform</span>
+      <h2 id="lpHeroTitle" class="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
+        Sistem Kasir Laundry Multi-Role Modern
+      </h2>
+      <p id="lpHeroSub" class="text-slate-600 text-base md:text-lg mb-8">
+        Kelola Admin SaaS, Owner Outlet, dan Karyawan Kasir dalam satu platform cepat berbasis Cloudflare D1 & GitHub.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="quickLogin('admin')" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">Demo Admin SaaS</button>
+        <button onclick="quickLogin('owner')" class="px-5 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700">Demo Owner Outlet</button>
+        <button onclick="quickLogin('employee')" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Demo Karyawan Kasir</button>
+      </div>
+    </section>
+
+    <section class="mt-10">
+      <h3 class="text-xl font-bold text-slate-900 mb-4 text-center">Elemen & Fitur Unggulan</h3>
+      <div id="lpElementsGrid" class="grid md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section class="mt-12">
+      <h3 class="text-xl font-bold text-slate-900 mb-4 text-center">Paket Langganan</h3>
+      <div id="lpPlansGrid" class="grid md:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="dashboardView" class="hidden max-w-7xl mx-auto px-4 py-6">
+    <div id="tabsBar" class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-3"></div>
+    <div id="workspaceContent" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"></div>
+  </main>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold mb-1">Login Multi-Role</h3>
+      <p class="text-xs text-slate-500 mb-4">Gunakan akun demo: <b>admin/admin123</b>, <b>owner/owner123</b>, atau <b>karyawan/karyawan123</b></p>
+      <input id="loginUser" type="text" placeholder="Username" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" />
+      <input id="loginPass" type="password" placeholder="Password" class="w-full border rounded-lg px-3 py-2 text-sm mb-4" />
+      <div class="flex gap-2">
+        <button onclick="doLogin()" class="flex-1 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold">Masuk</button>
+        <button onclick="closeLogin()" class="px-4 py-2 rounded-lg border text-sm">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT PRINT MODAL -->
+  <div id="printModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div id="printArea" class="font-mono text-xs border p-4 rounded bg-slate-50"></div>
+      <div class="flex gap-2 mt-4">
+        <button onclick="window.print()" class="flex-1 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold">Cetak Struk</button>
+        <button onclick="document.getElementById('printModal').classList.add('hidden')" class="px-4 py-2 rounded-lg border text-sm">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// State lokal (sinkron ke /api/* Cloudflare D1 jika live, otomatis fallback ke local state untuk preview offline)
+const state = {
+  user: null,
+  tab: '',
+  useApi: false,
+  lp: {
+    site_title: 'Laundry5G SaaS',
+    hero_title: 'Sistem Kasir Laundry Multi-Role Modern',
+    hero_subtitle: 'Kelola order, karyawan, cetak struk Bluetooth, dan laporan keuangan dalam satu aplikasi.',
+    theme_primary: '#0284c7',
+    support_wa: '6281234567890',
+    announcement: 'Promo: Gratis coba 15 hari untuk outlet pertama!'
+  },
+  plans: [
+    { id: 1, name: 'Free Trial 15 Hari', price: 0, max_outlets: 1, max_employees: 2, duration_days: 15, features: '1 Outlet, Struk 58mm' },
+    { id: 2, name: 'Pro UMKM', price: 55000, max_outlets: 3, max_employees: 10, duration_days: 30, features: '3 Outlet, Multi Karyawan, Laporan' },
+    { id: 3, name: 'Enterprise 5G', price: 149000, max_outlets: 10, max_employees: 50, duration_days: 30, features: '10 Outlet, Full Audit Log' }
+  ],
+  elements: [
+    { id: 1, element_type: 'feature', title: 'Multi-Role Lengkap', content: 'Akses terpisah untuk Admin, Owner, dan Karyawan.' },
+    { id: 2, element_type: 'feature', title: 'Cetak Struk Thermal', content: 'Dukung 58mm, 80mm, dan Invoice A4.' },
+    { id: 3, element_type: 'faq', title: 'Bisa dari HP?', content: 'Ya, responsif penuh untuk Android.' }
+  ],
+  categories: [
+    { id: 1, name: 'Kiloan', description: 'Cuci setrika per kilogram' },
+    { id: 2, name: 'Satuan', description: 'Bed cover, jas, sepatu' }
+  ],
+  owners: [
+    { id: 2, username: 'owner', full_name: 'Harizaro', phone: '081200000002', business_name: 'Berkah Laundry Bukittinggi', plan_name: 'Pro UMKM', plan_status: 'active' }
+  ],
+  tenant: {
+    id: 1,
+    business_name: 'Berkah Laundry Bukittinggi',
+    address: 'Jl. Patanangan No. 2, Gulai Bancah, Bukittinggi',
+    phone: '081234567891',
+    logo_url: '',
+    theme_color: '#0284c7',
+    theme_mode: 'light',
+    print_model: 'thermal_58mm',
+    print_header: 'Terima kasih telah mencuci di tempat kami!',
+    print_footer: 'Pakaian tidak diambil >30 hari di luar tanggung jawab kami.'
+  },
+  services: [
+    { id: 1, category_name: 'Kiloan', service_name: 'Cuci + Setrika Reguler', unit: 'kg', price: 7000, duration_hours: 48 },
+    { id: 2, category_name: 'Express', service_name: 'Cuci Kilat', unit: 'kg', price: 12000, duration_hours: 6 },
+    { id: 3, category_name: 'Satuan', service_name: 'Bed Cover Besar', unit: 'pcs', price: 25000, duration_hours: 48 }
+  ],
+  employees: [
+    { id: 3, username: 'karyawan', full_name: 'Rina Kasir', phone: '081200000003', salary_base: 1800000, commission_rate: 10, work_schedule: 'Senin-Sabtu 08:00-17:00' }
+  ],
+  orders: [
+    { id: 1, order_code: 'ORD-001', customer_name: 'Budi Santoso', customer_phone: '081311112222', service_name: 'Cuci + Setrika Reguler', qty: 5, total_price: 35000, payment_status: 'lunas', order_status: 'selesai', notes: 'Pewangi lavender' },
+    { id: 2, order_code: 'ORD-002', customer_name: 'Siti Aminah', customer_phone: '081333334444', service_name: 'Bed Cover Besar', qty: 1, total_price: 25000, payment_status: 'belum_lunas', order_status: 'proses', notes: '' }
+  ],
+  finance: [
+    { id: 1, type: 'pemasukan', category: 'Order Laundry', amount: 35000, description: 'Pembayaran ORD-001' },
+    { id: 2, type: 'pengeluaran', category: 'Operasional', amount: 25000, description: 'Beli deterjen cair' }
+  ],
+  notifications: [
+    { id: 1, title: 'Stok Pewangi Menipis', message: 'Cek stok lavender sebelum shift sore.' }
+  ],
+  rules: [
+    { id: 1, title: 'SOP Penerimaan', content: 'Hitung jumlah lembar pakaian & cek saku sebelum ditimbang.' }
+  ],
+  auditLogs: [
+    { id: 1, user_name: 'Rina Kasir', role: 'employee', action: 'CREATE_ORDER', detail: 'Membuat ORD-001 (Rp 35.000)' }
+  ]
+};
+
+const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+function renderLanding() {
+  document.getElementById('announcementBar').textContent = state.lp.announcement;
+  document.getElementById('navBrand').textContent = state.lp.site_title;
+  document.getElementById('lpHeroTitle').textContent = state.lp.hero_title;
+  document.getElementById('lpHeroSub').textContent = state.lp.hero_subtitle;
+
+  document.getElementById('lpElementsGrid').innerHTML = state.elements.map(e => `
+    <div class="bg-white border border-slate-200 rounded-xl p-5">
+      <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700">${e.element_type}</span>
+      <h4 class="font-bold text-slate-900 mt-2">${e.title}</h4>
+      <p class="text-sm text-slate-600 mt-1">${e.content}</p>
+    </div>
+  `).join('');
+
+  document.getElementById('lpPlansGrid').innerHTML = state.plans.map(p => `
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <h4 class="font-bold text-lg text-slate-900">${p.name}</h4>
+        <div class="text-2xl font-extrabold text-sky-600 my-2">${rp(p.price)}<span class="text-xs text-slate-500 font-normal">/${p.duration_days} hr</span></div>
+        <p class="text-xs text-slate-600">${p.features}</p>
+      </div>
+      <button onclick="openLogin()" class="mt-4 w-full py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Pilih Paket</button>
+    </div>
+  `).join('');
+}
+
+function openLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
+function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
+
+function quickLogin(role) {
+  if (role === 'admin') state.user = { username: 'admin', full_name: 'Super Admin 5G', role: 'admin' };
+  if (role === 'owner') state.user = { username: 'owner', full_name: 'Harizaro', role: 'owner', tenant_id: 1 };
+  if (role === 'employee') state.user = { username: 'karyawan', full_name: 'Rina Kasir', role: 'employee', tenant_id: 1, salary_base: 1800000, commission_rate: 10, work_schedule: 'Senin-Sabtu 08:00-17:00' };
+  enterDashboard();
+}
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if (u === 'admin') quickLogin('admin');
+  else if (u === 'owner') quickLogin('owner');
+  else if (u === 'karyawan') quickLogin('employee');
+  else alert('Gunakan demo: admin, owner, atau karyawan');
+  closeLogin();
+}
+
+function logout() {
+  state.user = null;
+  document.getElementById('dashboardView').classList.add('hidden');
+  document.getElementById('landingView').classList.remove('hidden');
+  document.getElementById('btnShowLogin').classList.remove('hidden');
+  document.getElementById('btnLogout').classList.add('hidden');
+  document.getElementById('roleBadge').classList.add('hidden');
+  renderLanding();
+}
+
+const ROLE_TABS = {
+  admin: [
+    ['theme', 'Setting Tema'],
+    ['business', 'Data Bisnis'],
+    ['plans', 'Langganan Plan'],
+    ['owners', 'Data Owner'],
+    ['lp', 'Setting LP & Update Info'],
+    ['elements', 'Tambah Elements'],
+    ['categories', 'Tambah Kategori']
+  ],
+  owner: [
+    ['business', 'Data Bisnis & Logo'],
+    ['print', 'Print Model'],
+    ['theme', 'Tema Outlet'],
+    ['services', 'Layanan'],
+    ['employees', 'Tambah Karyawan'],
+    ['finance', 'Keuangan'],
+    ['report', 'Laporan Bisnis']
+  ],
+  employee: [
+    ['orders', 'Order Kasir'],
+    ['salary', 'Gaji & Komisi'],
+    ['schedule', 'Jadwal'],
+    ['notif', 'Notifikasi'],
+    ['finance', 'Catatan Keuangan'],
+    ['rules', 'Peraturan'],
+    ['audit', 'Audit Log']
+  ]
+};
+
+function enterDashboard() {
+  document.getElementById('landingView').classList.add('hidden');
+  document.getElementById('dashboardView').classList.remove('hidden');
+  document.getElementById('btnShowLogin').classList.add('hidden');
+  document.getElementById('btnLogout').classList.remove('hidden');
+  const rb = document.getElementById('roleBadge');
+  rb.classList.remove('hidden');
+  rb.textContent = `${state.user.full_name} (${state.user.role.toUpperCase()})`;
+  state.tab = ROLE_TABS[state.user.role][0][0];
+  renderTabs();
+  renderWorkspace();
+}
+
+function renderTabs() {
+  const tabs = ROLE_TABS[state.user.role];
+  document.getElementById('tabsBar').innerHTML = tabs.map(([id, label]) => `
+    <button onclick="switchTab('${id}')" class="px-3.5 py-2 rounded-lg text-xs font-semibold ${state.tab === id ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${label}</button>
+  `).join('');
+}
+
+function switchTab(id) {
+  state.tab = id;
+  renderTabs();
+  renderWorkspace();
+}
+
+function addAudit(action, detail) {
+  state.auditLogs.unshift({
+    id: Date.now(),
+    user_name: state.user?.full_name || 'System',
+    role: state.user?.role || '-',
+    action,
+    detail
+  });
+}
+
+function printReceipt(order) {
+  const t = state.tenant;
+  const width = t.print_model === 'thermal_58mm' ? 'max-w-[220px]' : t.print_model === 'thermal_80mm' ? 'max-w-[300px]' : 'max-w-full';
+  document.getElementById('printArea').innerHTML = `
+    <div class="mx-auto ${width}">
+      <div class="text-center border-b border-dashed pb-2 mb-2">
+        <div class="font-bold text-sm">${t.business_name}</div>
+        <div>${t.address}</div>
+        <div>WA: ${t.phone}</div>
+        <div class="italic mt-1">${t.print_header}</div>
+      </div>
+      <div>No: <b>${order.order_code}</b></div>
+      <div>Pelanggan: ${order.customer_name}</div>
+      <div>Layanan: ${order.service_name} (${order.qty})</div>
+      <div>Status: ${order.order_status.toUpperCase()} | ${order.payment_status.toUpperCase()}</div>
+      <div class="border-t border-dashed mt-2 pt-2 flex justify-between font-bold">
+        <span>TOTAL</span><span>${rp(order.total_price)}</span>
+      </div>
+      <div class="text-center border-t border-dashed mt-2 pt-2 text-[10px]">${t.print_footer}</div>
+      <div class="text-center text-[9px] text-slate-400 mt-1">Model: ${t.print_model}</div>
+    </div>
+  `;
+  document.getElementById('printModal').classList.remove('hidden');
+}
+
+function renderWorkspace() {
+  const el = document.getElementById('workspaceContent');
+  const r = state.user.role;
+  const t = state.tab;
+
+  // ========== ADMIN ==========
+  if (r === 'admin') {
+    if (t === 'theme') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Setting Tema Global</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <label class="block text-sm">Warna Utama
+            <input id="admThemeColor" type="color" value="${state.lp.theme_primary}" class="block mt-1 w-24 h-10 border rounded" />
+          </label>
+          <label class="block text-sm">Judul Aplikasi
+            <input id="admSiteTitle" value="${state.lp.site_title}" class="w-full border rounded-lg px-3 py-2 mt-1" />
+          </label>
+        </div>
+        <button onclick="state.lp.theme_primary=document.getElementById('admThemeColor').value; state.lp.site_title=document.getElementById('admSiteTitle').value; addAudit('UPDATE_THEME','Update tema global'); alert('Tema disimpan!');" class="mt-4 px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold">Simpan Tema</button>`;
+    } else if (t === 'business') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Data Bisnis / Outlet Terdaftar</h2>
+        <div class="overflow-x-auto"><table class="w-full text-sm border"><thead class="bg-slate-50"><tr><th class="p-2 border">Nama Bisnis</th><th class="p-2 border">Alamat</th><th class="p-2 border">Plan</th><th class="p-2 border">Print Model</th></tr></thead>
+        <tbody><tr><td class="p-2 border">${state.tenant.business_name}</td><td class="p-2 border">${state.tenant.address}</td><td class="p-2 border">Pro UMKM</td><td class="p-2 border">${state.tenant.print_model}</td></tr></tbody></table></div>`;
+    } else if (t === 'plans') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">CRUD Langganan Plan</h2>
+        <div class="grid md:grid-cols-4 gap-2 mb-4">
+          <input id="plName" placeholder="Nama Plan" class="border rounded px-3 py-2 text-sm" />
+          <input id="plPrice" type="number" placeholder="Harga" class="border rounded px-3 py-2 text-sm" />
+          <input id="plDays" type="number" placeholder="Hari" value="30" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="state.plans.push({id:Date.now(),name:document.getElementById('plName').value,price:+document.getElementById('plPrice').value,duration_days:+document.getElementById('plDays').value,features:'Multi Outlet'}); renderWorkspace();" class="bg-sky-600 text-white rounded text-sm font-semibold">+ Tambah Plan</button>
+        </div>
+        <div class="space-y-2">${state.plans.map(p => `<div class="flex justify-between items-center border p-3 rounded-lg"><div><b>${p.name}</b> — ${rp(p.price)} / ${p.duration_days} hr</div><button onclick="state.plans=state.plans.filter(x=>x.id!==${p.id}); renderWorkspace();" class="text-xs text-red-600">Hapus</button></div>`).join('')}</div>`;
+    } else if (t === 'owners') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">CRUD Data Owner</h2>
+        <div class="grid md:grid-cols-4 gap-2 mb-4">
+          <input id="owName" placeholder="Nama Owner" class="border rounded px-3 py-2 text-sm" />
+          <input id="owBiz" placeholder="Nama Bisnis" class="border rounded px-3 py-2 text-sm" />
+          <input id="owPhone" placeholder="No WA" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="state.owners.push({id:Date.now(),full_name:document.getElementById('owName').value,business_name:document.getElementById('owBiz').value,phone:document.getElementById('owPhone').value,plan_name:'Free Trial',plan_status:'active'}); renderWorkspace();" class="bg-sky-600 text-white rounded text-sm font-semibold">+ Tambah Owner</button>
+        </div>
+        <div class="space-y-2">${state.owners.map(o => `<div class="flex justify-between items-center border p-3 rounded-lg"><div><b>${o.full_name}</b> (${o.business_name}) — ${o.phone}</div><button onclick="state.owners=state.owners.filter(x=>x.id!==${o.id}); renderWorkspace();" class="text-xs text-red-600">Hapus</button></div>`).join('')}</div>`;
+    } else if (t === 'lp') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Setting Landing Page & Update Info</h2>
+        <div class="space-y-3">
+          <input id="lpTitleIn" value="${state.lp.hero_title}" class="w-full border rounded px-3 py-2 text-sm" placeholder="Hero Title" />
+          <textarea id="lpSubIn" class="w-full border rounded px-3 py-2 text-sm" rows="2">${state.lp.hero_subtitle}</textarea>
+          <input id="lpAnnIn" value="${state.lp.announcement}" class="w-full border rounded px-3 py-2 text-sm" placeholder="Update Info / Banner Pengumuman" />
+          <button onclick="state.lp.hero_title=document.getElementById('lpTitleIn').value; state.lp.hero_subtitle=document.getElementById('lpSubIn').value; state.lp.announcement=document.getElementById('lpAnnIn').value; alert('LP & Info berhasil diperbarui!');" class="px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold">Update LP & Info</button>
+        </div>`;
+    } else if (t === 'elements') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">CRUD Tambah Elements LP</h2>
+        <div class="grid md:grid-cols-4 gap-2 mb-4">
+          <select id="elType" class="border rounded px-3 py-2 text-sm"><option value="feature">feature</option><option value="faq">faq</option><option value="testimonial">testimonial</option><option value="banner">banner</option></select>
+          <input id="elTitle" placeholder="Judul Elemen" class="border rounded px-3 py-2 text-sm" />
+          <input id="elContent" placeholder="Isi Konten" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="state.elements.push({id:Date.now(),element_type:document.getElementById('elType').value,title:document.getElementById('elTitle').value,content:document.getElementById('elContent').value}); renderWorkspace();" class="bg-sky-600 text-white rounded text-sm font-semibold">+ Tambah Element</button>
+        </div>
+        <div class="space-y-2">${state.elements.map(e => `<div class="flex justify-between items-center border p-3 rounded-lg"><div><span class="text-xs font-bold uppercase text-sky-600">${e.element_type}</span> <b>${e.title}</b> — ${e.content}</div><button onclick="state.elements=state.elements.filter(x=>x.id!==${e.id}); renderWorkspace();" class="text-xs text-red-600">Hapus</button></div>`).join('')}</div>`;
+    } else if (t === 'categories') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">CRUD Tambah Kategori</h2>
+        <div class="grid md:grid-cols-3 gap-2 mb-4">
+          <input id="catName" placeholder="Nama Kategori" class="border rounded px-3 py-2 text-sm" />
+          <input id="catDesc" placeholder="Deskripsi" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="state.categories.push({id:Date.now(),name:document.getElementById('catName').value,description:document.getElementById('catDesc').value}); renderWorkspace();" class="bg-sky-600 text-white rounded text-sm font-semibold">+ Tambah Kategori</button>
+        </div>
+        <div class="space-y-2">${state.categories.map(c => `<div class="flex justify-between items-center border p-3 rounded-lg"><div><b>${c.name}</b> — ${c.description}</div><button onclick="state.categories=state.categories.filter(x=>x.id!==${c.id}); renderWorkspace();" class="text-xs text-red-600">Hapus</button></div>`).join('')}</div>`;
+    }
+  }
+
+  // ========== OWNER ==========
+  if (r === 'owner') {
+    if (t === 'business') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Data Bisnis & Logo</h2>
+        <div class="grid md:grid-cols-2 gap-3">
+          <input id="owBizName" value="${state.tenant.business_name}" class="border rounded px-3 py-2 text-sm" placeholder="Nama Bisnis" />
+          <input id="owBizPhone" value="${state.tenant.phone}" class="border rounded px-3 py-2 text-sm" placeholder="No WA Outlet" />
+          <input id="owBizAddr" value="${state.tenant.address}" class="border rounded px-3 py-2 text-sm md:col-span-2" placeholder="Alamat" />
+          <input id="owBizLogo" value="${state.tenant.logo_url}" class="border rounded px-3 py-2 text-sm md:col-span-2" placeholder="URL Logo Outlet" />
+        </div>
+        <button onclick="state.tenant.business_name=document.getElementById('owBizName').value; state.tenant.phone=document.getElementById('owBizPhone').value; state.tenant.address=document.getElementById('owBizAddr').value; state.tenant.logo_url=document.getElementById('owBizLogo').value; alert('Data bisnis & logo disimpan!');" class="mt-4 px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold">Simpan Data</button>`;
+    } else if (t === 'print') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Pengaturan Print Model</h2>
+        <div class="space-y-3">
+          <select id="owPrintModel" class="w-full border rounded px-3 py-2 text-sm">
+            <option value="thermal_58mm" ${state.tenant.print_model==='thermal_58mm'?'selected':''}>Thermal 58mm (Bluetooth Mobile)</option>
+            <option value="thermal_80mm" ${state.tenant.print_model==='thermal_80mm'?'selected':''}>Thermal 80mm (Kasir Desktop)</option>
+            <option value="a4_invoice" ${state.tenant.print_model==='a4_invoice'?'selected':''}>Invoice A4 (Perusahaan/Hotel)</option>
+          </select>
+          <input id="owPrintHead" value="${state.tenant.print_header}" class="w-full border rounded px-3 py-2 text-sm" placeholder="Header Struk" />
+          <input id="owPrintFoot" value="${state.tenant.print_footer}" class="w-full border rounded px-3 py-2 text-sm" placeholder="Footer Struk" />
+          <div class="flex gap-2">
+            <button onclick="state.tenant.print_model=document.getElementById('owPrintModel').value; state.tenant.print_header=document.getElementById('owPrintHead').value; state.tenant.print_footer=document.getElementById('owPrintFoot').value; alert('Print model disimpan!');" class="px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold">Simpan Model</button>
+            <button onclick="printReceipt(state.orders[0])" class="px-4 py-2 border rounded-lg text-sm font-semibold">Test Preview Struk</button>
+          </div>
+        </div>`;
+    } else if (t === 'theme') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Tema Outlet</h2>
+        <input id="owThemeCol" type="color" value="${state.tenant.theme_color}" class="w-24 h-10 border rounded" />
+        <button onclick="state.tenant.theme_color=document.getElementById('owThemeCol').value; alert('Tema outlet disimpan!');" class="ml-3 px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold">Terapkan</button>`;
+    } else if (t === 'services') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">CRUD Layanan Laundry</h2>
+        <div class="grid md:grid-cols-4 gap-2 mb-4">
+          <input id="svName" placeholder="Nama Layanan" class="border rounded px-3 py-2 text-sm" />
+          <input id="svUnit" placeholder="Satuan (kg/pcs)" value="kg" class="border rounded px-3 py-2 text-sm" />
+          <input id="svPrice" type="number" placeholder="Harga" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="state.services.push({id:Date.now(),category_name:'Kiloan',service_name:document.getElementById('svName').value,unit:document.getElementById('svUnit').value,price:+document.getElementById('svPrice').value,duration_hours:24}); renderWorkspace();" class="bg-sky-600 text-white rounded text-sm font-semibold">+ Tambah Layanan</button>
+        </div>
+        <div class="space-y-2">${state.services.map(s => `<div class="flex justify-between items-center border p-3 rounded-lg"><div><b>${s.service_name}</b> — ${rp(s.price)} / ${s.unit}</div><button onclick="state.services=state.services.filter(x=>x.id!==${s.id}); renderWorkspace();" class="text-xs text-red-600">Hapus</button></div>`).join('')}</div>`;
+    } else if (t === 'employees') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">CRUD Tambah Karyawan</h2>
+        <div class="grid md:grid-cols-4 gap-2 mb-4">
+          <input id="emName" placeholder="Nama Lengkap" class="border rounded px-3 py-2 text-sm" />
+          <input id="emSalary" type="number" placeholder="Gaji Pokok" class="border rounded px-3 py-2 text-sm" />
+          <input id="emSched" placeholder="Jadwal Kerja" value="Senin-Sabtu 08:00-17:00" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="state.employees.push({id:Date.now(),full_name:document.getElementById('emName').value,salary_base:+document.getElementById('emSalary').value,commission_rate:10,work_schedule:document.getElementById('emSched').value}); renderWorkspace();" class="bg-sky-600 text-white rounded text-sm font-semibold">+ Tambah Karyawan</button>
+        </div>
+        <div class="space-y-2">${state.employees.map(e => `<div class="flex justify-between items-center border p-3 rounded-lg"><div><b>${e.full_name}</b> — Gaji: ${rp(e.salary_base)} (${e.work_schedule})</div><button onclick="state.employees=state.employees.filter(x=>x.id!==${e.id}); renderWorkspace();" class="text-xs text-red-600">Hapus</button></div>`).join('')}</div>`;
+    } else if (t === 'finance' || t === 'report') {
+      const inc = state.finance.filter(x => x.type === 'pemasukan').reduce((a, b) => a + b.amount, 0);
+      const exp = state.finance.filter(x => x.type === 'pengeluaran').reduce((a, b) => a + b.amount, 0);
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">${t === 'report' ? 'Laporan Bisnis' : 'Keuangan Outlet'}</h2>
+        <div class="grid md:grid-cols-3 gap-4 mb-4">
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-700">Total Pemasukan</div><div class="text-xl font-bold text-emerald-800">${rp(inc)}</div></div>
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200"><div class="text-xs text-red-700">Total Pengeluaran</div><div class="text-xl font-bold text-red-800">${rp(exp)}</div></div>
+          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200"><div class="text-xs text-sky-700">Laba Bersih</div><div class="text-xl font-bold text-sky-800">${rp(inc - exp)}</div></div>
+        </div>
+        <div class="space-y-2">${state.finance.map(f => `<div class="flex justify-between border p-3 rounded-lg text-sm"><span><b>${f.type.toUpperCase()}</b> • ${f.category} — ${f.description}</span><span class="font-bold">${rp(f.amount)}</span></div>`).join('')}</div>`;
+    }
+  }
+
+  // ========== EMPLOYEE ==========
+  if (r === 'employee') {
+    if (t === 'orders') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Order Kasir (CRUD & Cetak Struk)</h2>
+        <div class="grid md:grid-cols-4 gap-2 mb-4">
+          <input id="orCust" placeholder="Nama Pelanggan" class="border rounded px-3 py-2 text-sm" />
+          <select id="orSrv" class="border rounded px-3 py-2 text-sm">${state.services.map(s => `<option value="${s.price}|${s.service_name}">${s.service_name} (${rp(s.price)})</option>`).join('')}</select>
+          <input id="orQty" type="number" value="1" min="1" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="const [pr,nm]=document.getElementById('orSrv').value.split('|'); const q=+document.getElementById('orQty').value; const o={id:Date.now(),order_code:'ORD-'+Math.floor(Math.random()*900+100),customer_name:document.getElementById('orCust').value||'Umum',service_name:nm,qty:q,total_price:+pr*q,payment_status:'lunas',order_status:'diterima'}; state.orders.unshift(o); addAudit('CREATE_ORDER', o.order_code+' '+o.customer_name); renderWorkspace();" class="bg-emerald-600 text-white rounded text-sm font-semibold">+ Buat Order</button>
+        </div>
+        <div class="space-y-2">${state.orders.map(o => `
+          <div class="flex flex-wrap justify-between items-center gap-2 border p-3 rounded-lg text-sm">
+            <div><b>${o.order_code}</b> — ${o.customer_name} • ${o.service_name} (${o.qty}) • <b>${rp(o.total_price)}</b> <span class="text-xs px-2 py-0.5 rounded bg-slate-100">${o.order_status}</span></div>
+            <div class="flex gap-2">
+              <button onclick="printReceipt(${JSON.stringify(o).replace(/"/g, '&quot;')})" class="px-2.5 py-1 bg-sky-600 text-white rounded text-xs">Struk</button>
+              <button onclick="state.orders=state.orders.filter(x=>x.id!==${o.id}); renderWorkspace();" class="text-xs text-red-600">Hapus</button>
+            </div>
+          </div>`).join('')}</div>`;
+    } else if (t === 'salary') {
+      const totalOrder = state.orders.reduce((a, b) => a + b.total_price, 0);
+      const komisi = totalOrder * ((state.user.commission_rate || 10) / 100);
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Gaji & Komisi Saya</h2>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 border rounded-xl"><div class="text-xs text-slate-500">Gaji Pokok</div><div class="text-xl font-bold">${rp(state.user.salary_base || 1800000)}</div></div>
+          <div class="p-4 border rounded-xl"><div class="text-xs text-slate-500">Estimasi Komisi (10%)</div><div class="text-xl font-bold text-emerald-600">${rp(komisi)}</div></div>
+          <div class="p-4 border rounded-xl bg-sky-50"><div class="text-xs text-sky-700">Total Estimasi</div><div class="text-xl font-bold text-sky-800">${rp((state.user.salary_base || 1800000) + komisi)}</div></div>
+        </div>`;
+    } else if (t === 'schedule') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-2">Jadwal Shift</h2><p class="p-4 bg-slate-50 border rounded-xl text-sm">${state.user.work_schedule || 'Senin-Sabtu 08:00-17:00'}</p>`;
+    } else if (t === 'notif') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Notifikasi</h2><div class="space-y-2">${state.notifications.map(n => `<div class="p-3 border rounded-lg"><b>${n.title}</b><p class="text-sm text-slate-600">${n.message}</p></div>`).join('')}</div>`;
+    } else if (t === 'finance') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Catatan Keuangan Harian</h2>
+        <div class="grid md:grid-cols-4 gap-2 mb-4">
+          <select id="fnType" class="border rounded px-3 py-2 text-sm"><option value="pemasukan">pemasukan</option><option value="pengeluaran">pengeluaran</option></select>
+          <input id="fnAmt" type="number" placeholder="Nominal" class="border rounded px-3 py-2 text-sm" />
+          <input id="fnDesc" placeholder="Keterangan" class="border rounded px-3 py-2 text-sm" />
+          <button onclick="state.finance.unshift({id:Date.now(),type:document.getElementById('fnType').value,category:'Kasir',amount:+document.getElementById('fnAmt').value,description:document.getElementById('fnDesc').value}); addAudit('FINANCE_NOTE','Input catatan keuangan'); renderWorkspace();" class="bg-emerald-600 text-white rounded text-sm font-semibold">+ Catat</button>
+        </div>
+        <div class="space-y-2">${state.finance.map(f => `<div class="flex justify-between border p-3 rounded-lg text-sm"><span><b>${f.type.toUpperCase()}</b> — ${f.description}</span><b>${rp(f.amount)}</b></div>`).join('')}</div>`;
+    } else if (t === 'rules') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Peraturan & SOP</h2><div class="space-y-2">${state.rules.map(rl => `<div class="p-3 border rounded-lg"><b>${rl.title}</b><p class="text-sm text-slate-600">${rl.content}</p></div>`).join('')}</div>`;
+    } else if (t === 'audit') {
+      el.innerHTML = `<h2 class="font-bold text-lg mb-4">Audit Log Aktivitas</h2><div class="space-y-2">${state.auditLogs.map(a => `<div class="p-3 border rounded-lg text-xs"><b>${a.user_name}</b> (${a.role}) • <span class="text-sky-600 font-semibold">${a.action}</span> — ${a.detail}</div>`).join('')}</div>`;
+    }
+  }
+}
+
+renderLanding();
+</script>
+</body>
+</html>
